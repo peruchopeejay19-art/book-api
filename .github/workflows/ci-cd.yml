@@ -1,0 +1,54 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Build
+        run: |
+          python -m compileall app
+          python -c "import app.main"
+      - name: Test
+        run: python -m pytest -v
+      - name: Create artifact
+        run: zip -r book-api.zip app requirements.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: book-api
+          path: book-api.zip
+
+  deploy:
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$HOOK&ref=$GITHUB_SHA"
+      - name: Health check
+        env:
+          URL: https://book-api-7e95.onrender.com
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS "$URL/version" | grep -q "$GITHUB_SHA"; then
+              curl -fsS "$URL/health"
+              exit 0
+            fi
+            echo "Waiting for the new version..."
+            sleep 15
+          done
+          exit 1

@@ -107,3 +107,10 @@ def custom_openapi():
 
 
 app.openapi = custom_openapi
+
+
+@app.get("/version")
+def version():
+    """Show which commit is running (Render sets RENDER_GIT_COMMIT)."""
+    import os
+    return {"commit": os.getenv("RENDER_GIT_COMMIT", "local")}
