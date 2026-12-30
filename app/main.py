@@ -23,6 +23,12 @@ BAD_REQUEST = {400: {"model": schemas.ErrorMessage, "description": "Invalid inpu
 ERRORS = {**BAD_REQUEST,
           404: {"model": schemas.ErrorMessage, "description": "Book not found"}}
 
+@app.get("/health")
+def health_check():
+    """Used to confirm the API is running after deployment."""
+    return {"status": "ok"}
+
+
 
 @app.exception_handler(RequestValidationError)
 def handle_bad_input(request: Request, error: RequestValidationError):

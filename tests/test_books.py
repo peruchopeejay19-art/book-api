@@ -57,3 +57,9 @@ def test_delete_book(client):
 def test_missing_title_returns_400(client):
     response = client.post("/api/v1/books", json={"author": "Jose Rizal"})
     assert response.status_code == 400
+
+    
+def test_health_check(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
