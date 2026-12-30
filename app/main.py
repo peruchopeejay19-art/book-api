@@ -13,7 +13,7 @@ from .database import Base, engine, get_db
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Book List API", version="1.0.0",
+app = FastAPI(title="Book List API", version="1.1.0",
               description="Manage a personal reading list.")
 
 Db = Annotated[Session, Depends(get_db)]
